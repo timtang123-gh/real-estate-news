@@ -1,0 +1,48 @@
+name: 定时更新房地产新闻并部署
+
+on:
+  schedule:
+    # 每小时的第0、15、30、45分钟各运行一次（约15分钟更新）
+    - cron: '0,15,30,45 * * * *'
+  workflow_dispatch:  # 支持手动触发
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 安装依赖
+        run: npm install
+
+      - name: 抓取最新新闻并生成 HTML
+        run: npm run generate
+
+      - name: 复制到部署目录
+        run: |
+          mkdir -p public
+          cp index.html public/
+
+      - name: 上传 Pages 构建产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public/
+
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
