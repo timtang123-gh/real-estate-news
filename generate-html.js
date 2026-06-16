@@ -57,37 +57,65 @@ function parseGuandian(html) {
 // ===== 财联社 爬虫 =====
 function fetchCLS() {
   return new Promise((resolve) => {
+    console.log('[CLS] 抓取财联社房地产头条...');
     https.get('https://www.cls.cn/subject/1106', {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
-        'Accept-Language': 'zh-CN,zh;q=0.9',
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+        'Cache-Control': 'no-cache',
+        'Referer': 'https://www.cls.cn/',
       },
-      timeout: 15000,
+      timeout: 20000,
     }, (res) => {
+      console.log('[CLS] 响应状态:', res.statusCode);
+      // 处理重定向
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+        console.log('[CLS] 重定向到:', res.headers.location);
+        const url = res.headers.location.startsWith('http') ? res.headers.location : 'https://www.cls.cn' + res.headers.location;
+        https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' } }, (r2) => {
+          let d2 = '';
+          r2.on('data', c => d2 += c);
+          r2.on('end', () => parseCLS(d2, resolve));
+        }).on('error', () => resolve([]));
+        return;
+      }
       let data = '';
       res.on('data', chunk => data += chunk);
-      res.on('end', () => {
-        try {
-          const match = data.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-          if (!match) { resolve([]); return; }
-          const json = JSON.parse(match[1]);
-          const articles = json.props?.pageProps?.data?.articles;
-          if (!articles || !Array.isArray(articles)) { resolve([]); return; }
-          const items = articles.map(a => ({
-            title: a.article_title || '',
-            link: 'https://www.cls.cn/detail/' + a.article_id,
-            description: (a.article_brief || '').substring(0, 300),
-            pubDate: a.article_time ? toBJ(a.article_time) : '',
-            guid: 'cls-' + a.article_id,
-            tags: (a.subjects || []).map(s => s.subject_name || '').filter(Boolean),
-            image: a.article_img || '',
-          }));
-          const seen = new Set();
-          resolve(items.filter(i => seen.has(i.link) ? false : (seen.add(i.link), true)).slice(0, 20));
-        } catch (e) { resolve([]); }
-      });
-    }).on('error', () => resolve([]));
+      res.on('end', () => parseCLS(data, resolve));
+    }).on('error', (e) => {
+      console.log('[CLS] 请求失败:', e.message);
+      resolve([]);
+    });
   });
+}
+
+function parseCLS(html, resolve) {
+  try {
+    const match = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+    if (!match) { console.log('[CLS] 未找到 __NEXT_DATA__'); resolve([]); return; }
+    const json = JSON.parse(match[1]);
+    const articles = json.props?.pageProps?.data?.articles;
+    if (!articles || !Array.isArray(articles)) { 
+      console.log('[CLS] articles 字段为空或非数组, data keys:', json.props?.pageProps?.data ? Object.keys(json.props.pageProps.data).join(',') : 'no data');
+      resolve([]); return; 
+    }
+    console.log('[CLS] 获取到', articles.length, '篇文章');
+    const items = articles.map(a => ({
+      title: a.article_title || '',
+      link: 'https://www.cls.cn/detail/' + a.article_id,
+      description: (a.article_brief || '').substring(0, 300),
+      pubDate: a.article_time ? toBJ(a.article_time) : '',
+      guid: 'cls-' + a.article_id,
+      tags: (a.subjects || []).map(s => s.subject_name || '').filter(Boolean),
+      image: a.article_img || '',
+    }));
+    const seen = new Set();
+    resolve(items.filter(i => seen.has(i.link) ? false : (seen.add(i.link), true)).slice(0, 20));
+  } catch (e) {
+    console.log('[CLS] 解析异常:', e.message);
+    resolve([]);
+  }
 }
 
 // ===== 转义 =====
@@ -120,7 +148,7 @@ function renderNewsList(items, indexOffset) {
 async function generate() {
   console.log('抓取观点网 + 财联社...');
   const [gdData, clsData] = await Promise.all([
-    fetchHTML('https://www.guandian.cn/real_estate/').then(parseGuandian).catch(() => []),
+    fetchHTML('https://www.guandian.cn/real_estate/').then(parseGuandian).catch((e) => { console.log('[GD] 失败:', e.message); return []; }),
     fetchCLS(),
   ]);
   console.log(`观点网 ${gdData.length} 条 + 财联社 ${clsData.length} 条`);
