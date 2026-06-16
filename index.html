@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>房地产新闻聚合 · 观点网 + 财联社</title>
+<style>
+:root {
+  --bg: #f0ede6;
+  --card-bg: #ffffff;
+  --text: #1a1814;
+  --text-secondary: #5c5544;
+  --text-muted: #999080;
+  --border: #e4ddd0;
+  --gd-accent: #c0392b;
+  --gd-light: #fef5f4;
+  --gd-bg: #fdf8f6;
+  --cls-accent: #1a56db;
+  --cls-light: #f0f6ff;
+  --cls-bg: #f8faff;
+  --shadow: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-hover: 0 2px 8px rgba(0,0,0,0.06);
+  --radius: 6px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header-logo {
+  font-size: 24px;
+}
+.header-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.header-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.header-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.header-refresh {
+  background: #f5f3ef;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 6px 16px;
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all .2s;
+  font-family: inherit;
+}
+.header-refresh:hover { background: #e8e2d5; }
+
+/* Main */
+.main {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Column */
+.column {
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  display: flex;
+  flex-direction: column;
+}
+.column-head {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 15px;
+}
+.column-head-gd {
+  background: linear-gradient(135deg, var(--gd-bg), #fff);
+  color: var(--gd-accent);
+}
+.column-head-cls {
+  background: linear-gradient(135deg, var(--cls-bg), #fff);
+  color: var(--cls-accent);
+}
+.column-head .col-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+  display: inline-block;
+}
+.col-dot-gd { background: var(--gd-accent); }
+.col-dot-cls { background: var(--cls-accent); }
+.col-count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* News List */
+.column-list {
+  flex: 1;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding: 6px 0;
+}
+.column-list::-webkit-scrollbar { width: 5px; }
+.column-list::-webkit-scrollbar-thumb { background: #d5ccbb; border-radius: 3px; }
+
+.news-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 18px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-bottom: 1px solid #f5f2ec;
+}
+.news-item:last-child { border-bottom: none; }
+.news-item:hover { background: #faf8f5; }
+.news-item.hidden { display: none; }
+
+.news-num {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 2px;
+}
+.column-list .news-item:nth-child(-n+3) .news-num { background: var(--gd-accent); }
+.column-list .news-item:nth-child(n+4) .news-num { background: #c5bdaa; }
+.cls-list .news-item:nth-child(-n+3) .news-num { background: var(--cls-accent); }
+.cls-list .news-item:nth-child(n+4) .news-num { background: #95aed4; }
+
+.news-body { flex: 1; min-width: 0; }
+.news-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.news-item:hover .news-title { color: var(--gd-accent); }
+.cls-list .news-item:hover .news-title { color: var(--cls-accent); }
+
+.news-summary {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.news-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.news-date {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.news-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.news-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #f5f2ec;
+  color: #8a7e6b;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 16px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.footer a { color: var(--text-secondary); text-decoration: none; }
+.footer a:hover { color: var(--gd-accent); }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .main { grid-template-columns: 1fr; }
+  .column-list { max-height: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <span class="header-logo">🏠</span>
+      <span class="header-title">房地产新闻聚合</span>
+    </div>
+    <div class="header-meta">
+      <span>观点网 20 条</span>
+      <span>财联社 20 条</span>
+      <span>更新于 21:00</span>
+      <span>2026-06-16</span>
+    </div>
+    <button class="header-refresh" onclick="location.reload()">🔄 刷新</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- 观点网 -->
+  <div class="column">
+    <div class="column-head column-head-gd">
+      <span><span class="col-dot col-dot-gd"></span>观点网 · 房地产</span>
+      <span class="col-count">20 条</span>
+    </div>
+    <div class="column-list" id="gdList">
+<article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567617.html','_blank')" data-tags="房地产,并购">
+      <div class="news-num">1</div>
+      <div class="news-body">
+        <h3 class="news-title">中国金茂附属收购天津体茂51%股权及债权 总对价约8.84亿元</h3>
+        <p class="news-summary">中国金茂间接全资附属公司北京亦城以约8.842亿元收购天津体茂51%股权及债权，交易后天津体茂成为其全资附属公司，项目位于天津河西区，预计2027年9月竣工。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 20:11</span>
+          <div class="news-tags"><span class="news-tag">房地产</span><span class="news-tag">并购</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567614.html','_blank')" data-tags="房地产,大宗交易">
+      <div class="news-num">2</div>
+      <div class="news-body">
+        <h3 class="news-title">市北高新子公司拟出售房产 总金额约9.47亿元</h3>
+        <p class="news-summary">市北高新公告，全资子公司及控股子公司拟向上海凯成控股有限公司出售总面积约34,968平方米房产及220个车位，总金额约94,709万元。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 19:58</span>
+          <div class="news-tags"><span class="news-tag">房地产</span><span class="news-tag">大宗交易</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567612.html','_blank')" data-tags="房地产">
+      <div class="news-num">3</div>
+      <div class="news-body">
+        <h3 class="news-title">天地源及下属公司涉2.94亿元合作开发纠纷诉讼 案件一审已受理</h3>
+        <p class="news-summary">天地源及下属子公司被诉赔偿经济损失27,331.35万元及利息2,135.48万元，目前案件一审已受理但尚未开庭。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 19:50</span>
+          <div class="news-tags"><span class="news-tag">房地产</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567601.html','_blank')" data-tags="住宅开发,房地产">
+      <div class="news-num">4</div>
+      <div class="news-body">
+        <h3 class="news-title">绿城宁波镇海区骆驼街道住宅项目规划建造13幢小高层住宅</h3>
+        <p class="news-summary">绿城宁波镇海区骆驼街道住宅项目规划公示，拟建13幢10至13层小高层住宅，该项目用地面积3.65万㎡，总建面约9.49万㎡。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 18:21</span>
+          <div class="news-tags"><span class="news-tag">住宅开发</span><span class="news-tag">房地产</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567577.html','_blank')" data-tags="房地产,A股,城投,公司">
+      <div class="news-num">5</div>
+      <div class="news-body">
+        <h3 class="news-title">云南城投：已收回昆明城海等12家标的公司52.02亿元股权款和债权款</h3>
+        <p class="news-summary">截至目前，云南城投已收回昆明城海等12家标的公司全部股权款和债权款，合计约52.02亿元，并与受让方完成股权交割。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 17:32</span>
+          <div class="news-tags"><span class="news-tag">房地产</span><span class="news-tag">A股</span><span class="news-tag">城投</span><span class="news-tag">公司</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567564.html','_blank')" data-tags="房地产,业绩,港股">
+      <div class="news-num">6</div>
+      <div class="news-body">
+        <h3 class="news-title">合生创展2026年1-5月总合约销售金额27.9亿元</h3>
+        <p class="news-summary">2026年5月单月，合生创展总合约销售金额约7.37亿元。其中物业合约销售约6.27亿元，装修合约销售约1.10亿元。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 17:05</span>
+          <div class="news-tags"><span class="news-tag">房地产</span><span class="news-tag">业绩</span><span class="news-tag">港股</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567557.html','_blank')" data-tags="数字化,房地产,建筑,公司">
+      <div class="news-num">7</div>
+      <div class="news-body">
+        <h3 class="news-title">中国建筑成立中建西南数字科技公司 注册资本2000万元</h3>
+        <p class="news-summary">近日，中建西南数字科技（四川）有限公司成立，法定代表人为沈旭涛，注册资本为2000万元，经营范围含物联网技术研发等，由中国建筑间接全资持股。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 16:35</span>
+          <div class="news-tags"><span class="news-tag">数字化</span><span class="news-tag">房地产</span><span class="news-tag">建筑</span><span class="news-tag">公司</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567533.html','_blank')" data-tags="中介代理,市场,房地产">
+      <div class="news-num">8</div>
+      <div class="news-body">
+        <h3 class="news-title">上海链家通报“吃差价”事件：未发现违规行为</h3>
+        <p class="news-summary">上海链家表示，公司未从中获取任何意义上的差价收益，网传“上海链家吃74万差价”的情况不实。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 15:39</span>
+          <div class="news-tags"><span class="news-tag">中介代理</span><span class="news-tag">市场</span><span class="news-tag">房地产</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567524.html','_blank')" data-tags="建筑规划,房地产,政策,市场">
+      <div class="news-num">9</div>
+      <div class="news-body">
+        <h3 class="news-title">重庆广阳湾片区规划公示 居住用地超3200亩</h3>
+        <p class="news-summary">重庆市规划和自然资源局公示广阳湾片区规划，明确以科研教育和品质居住为主要功能，规划建设用地628.35公顷，其中居住用地超3200亩。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 15:32</span>
+          <div class="news-tags"><span class="news-tag">建筑规划</span><span class="news-tag">房地产</span><span class="news-tag">政策</span><span class="news-tag">市场</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567522.html','_blank')" data-tags="房地产,建筑,债券,融资,中国建筑">
+      <div class="news-num">10</div>
+      <div class="news-body">
+        <h3 class="news-title">中建二局拟发行2026年度第五期超短期融资券 金额9亿元</h3>
+        <p class="news-summary">本期债券簿记建档日、发行日为2026年6月17日，缴款日、起息日、债权债务登记日为2026年6月18日，上市流通日为2026年6月22日，付息日、兑付日为2026 年12月11日。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 15:24</span>
+          <div class="news-tags"><span class="news-tag">房地产</span><span class="news-tag">建筑</span><span class="news-tag">债券</span><span class="news-tag">融资</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567521.html','_blank')" data-tags="房地产,公司,股债权">
+      <div class="news-num">11</div>
+      <div class="news-body">
+        <h3 class="news-title">湖北环湖地产100%股权及债权挂牌转让 底价6.69亿元</h3>
+        <p class="news-summary">标的企业为国有控股小型房地产企业，注册资本1000万元，经营范围涵盖房地产开发销售、房屋租赁、建材研发、产业投资等业务。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 15:16</span>
+          <div class="news-tags"><span class="news-tag">房地产</span><span class="news-tag">公司</span><span class="news-tag">股债权</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567516.html','_blank')" data-tags="房地产,公司,股债权">
+      <div class="news-num">12</div>
+      <div class="news-body">
+        <h3 class="news-title">嘉兴秀拓置业底价2.26亿元挂牌转让秀洲区一宗宅地</h3>
+        <p class="news-summary">标的核心资产为一宗待开发城镇住宅用地，位于嘉兴市秀洲区新城街道大德路西侧、木桥港路南侧，土地面积21923平方米，为出让性质土地，无国有划拨土地。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 15:08</span>
+          <div class="news-tags"><span class="news-tag">房地产</span><span class="news-tag">公司</span><span class="news-tag">股债权</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567507.html','_blank')" data-tags="房地产,土地">
+      <div class="news-num">13</div>
+      <div class="news-body">
+        <h3 class="news-title">大陆希望底价3.74亿元摘得长沙大泽湖街道一宗宅地</h3>
+        <p class="news-summary">该地块编号为[2026]长沙市026号，位于潇湘北路与雅旺路交叉口西北角，土地出让面积约5.5万平方米，规划建筑面积约11万平方米，容积率2.0，起始价与成交价均为3.74亿元。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 14:51</span>
+          <div class="news-tags"><span class="news-tag">房地产</span><span class="news-tag">土地</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567502.html','_blank')" data-tags="债券,房地产,城投">
+      <div class="news-num">14</div>
+      <div class="news-body">
+        <h3 class="news-title">未来科学城集团2021年度第一期项目收益票据6月25日兑付</h3>
+        <p class="news-summary">该票据简称为“21科学城PRN001”，发行金额与当前余额均为1.30亿元，兑付本息总额为13325.00万元，兑付日为2026年6月25日。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 14:34</span>
+          <div class="news-tags"><span class="news-tag">债券</span><span class="news-tag">房地产</span><span class="news-tag">城投</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567501.html','_blank')" data-tags="债券,房地产,城投">
+      <div class="news-num">15</div>
+      <div class="news-body">
+        <h3 class="news-title">西安高新完成发行2026年度第六期中期票据 总额10亿元</h3>
+        <p class="news-summary">该期票据简称“26西安高新MTN0006”，期限3年，实际发行总额10亿元，发行利率2.25%，发行价格为100元/百元面值。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 14:34</span>
+          <div class="news-tags"><span class="news-tag">债券</span><span class="news-tag">房地产</span><span class="news-tag">城投</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567488.html','_blank')" data-tags="住宅开发,房地产,公司">
+      <div class="news-num">16</div>
+      <div class="news-body">
+        <h3 class="news-title">绿城集团在杭州成立绿钧置业公司 注册资本12亿元</h3>
+        <p class="news-summary">经营范围涵盖房地产开发经营、酒店管理以及以自有资金从事投资活动等。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 14:07</span>
+          <div class="news-tags"><span class="news-tag">住宅开发</span><span class="news-tag">房地产</span><span class="news-tag">公司</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567480.html','_blank')" data-tags="土地,房地产">
+      <div class="news-num">17</div>
+      <div class="news-body">
+        <h3 class="news-title">绍兴诸暨市浣东街道低密宅地底价成交 成交价4.96亿元</h3>
+        <p class="news-summary">6月16日，绍兴诸暨市浣东街道1宗低密宅地底价成交，由地方国资竞得，总代价4.96亿元，楼面价6174元/㎡，容积率1.01-1.05。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 13:22</span>
+          <div class="news-tags"><span class="news-tag">土地</span><span class="news-tag">房地产</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567451.html','_blank')" data-tags="债券,房地产,公司">
+      <div class="news-num">18</div>
+      <div class="news-body">
+        <h3 class="news-title">深业集团2025年度第二期中期票据6月25日付息</h3>
+        <p class="news-summary">该债券简称为“25深业MTN002”，债券代码102582581，发行总额18亿元。本计息期债券利率为1.98%，付息日为2026年6月25日。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 11:37</span>
+          <div class="news-tags"><span class="news-tag">债券</span><span class="news-tag">房地产</span><span class="news-tag">公司</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567448.html','_blank')" data-tags="债券,房地产,城投">
+      <div class="news-num">19</div>
+      <div class="news-body">
+        <h3 class="news-title">杭州拱墅城建集团50.6亿元公司债获受理</h3>
+        <p class="news-summary">该债券品种为私募，拟发行金额为50.6亿元，原始权益人为杭州市拱墅区城市建设发展控股集团有限公司，计划管理人为中信建投证券。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 11:34</span>
+          <div class="news-tags"><span class="news-tag">债券</span><span class="news-tag">房地产</span><span class="news-tag">城投</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.guandian.cn/article/20260616/567442.html','_blank')" data-tags="房地产,土地">
+      <div class="news-num">20</div>
+      <div class="news-body">
+        <h3 class="news-title">杭州18.18亿出让两宗宅地：金帝溢价33.56%、西子底价</h3>
+        <p class="news-summary">萧山区江南科技城南单元地块由杭州金恒房地产开发有限公司（金帝）竞得，成交总价15.12亿元，成交楼面价21369元/平方米，溢价率33.56%。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 11:03</span>
+          <div class="news-tags"><span class="news-tag">房地产</span><span class="news-tag">土地</span></div>
+        </div>
+      </div>
+    </article>    </div>
+  </div>
+
+  <!-- 财联社 -->
+  <div class="column">
+    <div class="column-head column-head-cls">
+      <span><span class="col-dot col-dot-cls"></span>财联社 · 房地产头条</span>
+      <span class="col-count">20 条</span>
+    </div>
+    <div class="column-list cls-list" id="clsList">
+<article class="news-item" onclick="window.open('https://www.cls.cn/detail/2401394','_blank')" data-tags="房地产头条">
+      <div class="news-num">1</div>
+      <div class="news-body">
+        <h3 class="news-title">5月70城房价出炉：一线城市连续4个月领涨 沪深二手房环比涨0.6%</h3>
+        <p class="news-summary">①5月份全国房价延续复苏态势，上涨城市数量进一步增多，一线城市继续扮演“领头羊”角色。
+②5月，一线城市新房环比已连续4个月保持正增长，同比跌幅持续收窄，未来有望率先实现同比转正。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 18:53</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2401141','_blank')" data-tags="房地产头条">
+      <div class="news-num">2</div>
+      <div class="news-body">
+        <h3 class="news-title">【北上广深二手房价齐涨 机构称一线城市房价迎拐点】财联社6月16日电，国家统计局16日公布的数据显示，5月，一线城市二手住宅销售价格环比上涨0.4%，涨幅与上月相同。其中，北京、上海、广州和深圳分别上涨0.1%、0.6%、0.1%和0.6%。从今年3月开始，北上广深四城二手房价环比已连续三个月“四城齐涨”。上海易居房地产研究院副院长严跃进表示，一线城市房价扮演“领涨”角色，目前一线城市二手房成交量处于历史较高水平，市场活跃度提升，带动价格企稳回升。一线城市二手房价已连续4个月同比跌幅收窄。上海易居房地产研究院当日发布的一份报告指出，从一二手房、环同比等各项指标来看，一线城市房价迎来“拐点”，由跌转涨动力持续增强。 (国是直通车)</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 15:42</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2400814','_blank')" data-tags="经济数据及解读,房地产头条">
+      <div class="news-num">3</div>
+      <div class="news-body">
+        <h3 class="news-title">1—5月份全国房地产开发投资30356亿元 同比下降16.2%</h3>
+        <p class="news-summary">1—5月份，新建商品房销售面积31320万平方米，同比下降10.8%；其中住宅销售面积下降12.1%。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 10:13</span>
+          <div class="news-tags"><span class="news-tag">经济数据及解读</span><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2400796','_blank')" data-tags="经济数据及解读,房地产头条">
+      <div class="news-num">4</div>
+      <div class="news-body">
+        <h3 class="news-title">【国家统计局：1—5月份全国房地产开发投资30356亿元 同比下降16.2%】财联社6月16日电，国家统计局数据显示，1—5月份，全国房地产开发投资30356亿元，同比下降16.2%；其中，住宅投资23426亿元，下降15.6%。1—5月份，新建商品房销售面积31320万平方米，同比下降10.8%；其中住宅销售面积下降12.1%。新建商品房销售额29366亿元，下降13.5%；其中住宅销售额下降14.1%。</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 10:00</span>
+          <div class="news-tags"><span class="news-tag">经济数据及解读</span><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2400763','_blank')" data-tags="经济数据及解读,房地产头条">
+      <div class="news-num">5</div>
+      <div class="news-body">
+        <h3 class="news-title">国家统计局：5月份一线城市商品住宅销售价格环比上涨 二三线城市环比下降</h3>
+        <p class="news-summary">①2026年5月，一线城市新建商品住宅销售价格环比上涨0.2%，上海、广州、深圳上涨，北京下降。二三线城市环比下降。
+②70个大中城市中，新建商品住宅销售价格环比上涨城市有16个，二手住宅销售价格���比上涨城市有10个。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 09:39</span>
+          <div class="news-tags"><span class="news-tag">经济数据及解读</span><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2400754','_blank')" data-tags="房地产头条">
+      <div class="news-num">6</div>
+      <div class="news-body">
+        <h3 class="news-title">【国家统计局：5月份一二三线城市商品住宅销售价格同比降幅总体收窄】财联社6月16日电，国家统计局数据显示，5月份，一线城市新建商品住宅销售价格同比下降1.7%，降幅比上月收窄0.4个百分点。其中，上海上涨3.2%，北京、广州和深圳分别下降2.1%、3.3%和4.5%。二线城市新建商品住宅销售价格同比下降3.2%，降幅比上月收窄0.1个百分点。三线城市新建商品住宅销售价格同比下降4.2%，降幅扩大0.1个百分点。5月份，一线城市二手住宅销售价格同比下降5.8%，降幅比上月收窄1.0个百分点。其中，北京、上海、广州和深圳分别下降6.5%、4.3%、7.0%和5.5%。二、三线城市二手住宅销售价格同比分别下降5.7%和6.2%，降幅分别收窄0.2个和0.1个百分点。</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 09:32</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2400752','_blank')" data-tags="房地产头条">
+      <div class="news-num">7</div>
+      <div class="news-body">
+        <h3 class="news-title">【国家统计局：5月份一线城市商品住宅销售价格环比上涨 二三线城市环比下降】财联社6月16日电，国家统计局数据显示，5月份，一线城市新建商品住宅销售价格环比上涨0.2%，涨幅比上月扩大0.1个百分点。其中，上海、广州和深圳分别上涨0.2%、0.2%和0.4%，北京下降0.2%。二线城市新建商品住宅销售价格环比下降0.1%，降幅与上月相同。三线城市新建商品住宅销售价格环比下降0.4%，降幅比上月扩大0.1个百分点。70个大中城市中，新建商品住宅销售价格环比上涨城市有16个，比上月增加2个。5月份，一线城市二手住宅销售价格环比上涨0.4%，涨幅与上月相同。其中，北京、上海、广州和深圳分别上涨0.1%、0.6%、0.1%和0.6%。二线城市二手住宅销售价格环比下降0.2%，降幅与上月相同。三线城市二手住宅销售价格环比下降0.4%，降幅比上月扩大0.1个百分点。70个大中城市中，二手住宅销售价格环比上涨城市有10个，比上月减少2个。</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-16 09:31</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2400357','_blank')" data-tags="房地产头条">
+      <div class="news-num">8</div>
+      <div class="news-body">
+        <h3 class="news-title">【上海：着力稳市场、强保障、优服务 努力实现商品住房供需平衡、价格总体稳定】财联社6月15日电，上海市长龚正6月15日主持召开市政府常务会议，会议原则同意《上海市城市更新和住房发展“十五五”规划》并指出，要高质量开展城市更新行动，加快构建房地产发展新模式，着力建设创新、宜居、美丽、韧性、文明、智慧的现代化人民城市。要坚持规划引领，突出民生优先、提质增效、文脉传承，以城市更新塑造人民城市新空间。要坚持租购并举，以住房发展绘就宜居上海新画卷。着力稳市场、强保障、优服务，努力实现商品住房供需平衡、价格总体稳定，推动保障性租赁住房扩容提质，推动业委会应建尽建，破解小区物业服务难题。</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-15 19:57</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2400158','_blank')" data-tags="房地产头条">
+      <div class="news-num">9</div>
+      <div class="news-body">
+        <h3 class="news-title">【华润置地约6.57亿元拍下合肥苏宁广场 项目已停工五年】财联社6月15日电，据京东拍卖平台披露的信息，华润置地全资子公司上海泓喆房地产开发有限公司以约6.57亿元拍下合肥苏宁广场。2021年苏宁集团陷入债务流动性危机后直接导致该项目停工。2025年，合肥市中级人民法院裁定，因不能清偿到期债务，且明显缺乏清偿能力，亦不具备破产重整及和解的条件，合肥苏宁悦城置业正式破产。</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-15 17:10</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2399644','_blank')" data-tags="券商动态,房地产头条">
+      <div class="news-num">10</div>
+      <div class="news-body">
+        <h3 class="news-title">分析师用AI写研报搞了个大乌龙，互联网信息该如何排污？</h3>
+        <p class="news-summary">①有券商研报现AI幻觉，将两年前地产政策“嫁接”到今日，互联网上的信息污染，正在通过AI工具进入专业研究领域；
+②投研AI的输出必须永远带有“人审”标签，这是受访人士的共识；
+③无论技术如何演进，资本市场对信息真实性的要求，始终高于一切效率提升。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-15 09:55</span>
+          <div class="news-tags"><span class="news-tag">券商动态</span><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2399500','_blank')" data-tags="房地产头条">
+      <div class="news-num">11</div>
+      <div class="news-body">
+        <h3 class="news-title">【中信证券：2026年下半年有望迎来房地产市场的长周期底部】财联社6月15日电，中信证券研报称，2026年下半年有望迎来房地产市场的长周期底部。今年以来一线城市二手房挂牌量下降，完整改善链条的多梯级复苏，显著超越存款利率的租金回报率和企稳的租金表现，品质远胜二手的新房供给，多方面因素提供了房价回升的基础。中信证券认为，从上海开始，越来越多的城市将实现房价止跌回升。更重要的是，房企的经营困境料将缓解。融资不再和规模挂钩，地产开发企业总部对区域的掌控力会显著提升，联合开发明显变少，企业卷品质可以获得合理的产品溢价。当然，经营性不动产相关营收的提升，也对企业意义重大。</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-15 08:17</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2399125','_blank')" data-tags="房地产头条">
+      <div class="news-num">12</div>
+      <div class="news-body">
+        <h3 class="news-title">【上海试点收购存量二手房 扩容保障性租赁住房供给】财联社6月13日电，今年年初，上海正式启动收购存量二手房用作保障性租赁住房试点工作，浦东、徐汇、静安三区先行先试。截至目前，已累计完成房源收购523套。记者了解到，目前，徐汇区已经完成收购463套二手住房，收回来的房子最快将于9月对外租赁。目前，除了浦东、徐汇、静安三区，黄浦、长宁、虹口、普陀、杨浦五区均已启动收购二手住房用于保租房工作。收购房源经标准化改造后，将统一纳入保租房体系，租金低于市场水平。 (央视新闻)</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-13 21:28</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2398746','_blank')" data-tags="房地产头条">
+      <div class="news-num">13</div>
+      <div class="news-body">
+        <h3 class="news-title">深圳前海诞生新单价地王 楼面价逼近9.6万/平</h3>
+        <p class="news-summary">①深圳前海桂湾片区T201-0233地块完成出让，建发房产以35.25亿元的总价将其收入囊中；
+②该地块成交楼面价达到95918元/平方米，一举刷新前海宅地楼面价纪录，并坐上深圳涉宅用地成交楼面价历史第二高位。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-12 21:11</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2398573','_blank')" data-tags="房地产头条">
+      <div class="news-num">14</div>
+      <div class="news-body">
+        <h3 class="news-title">【北京发布第六轮3宗拟供宅地清单】财联社6月12日电，北京市规划和自然资源委员会网站发布了2026年第六轮拟供应商品住宅用地清单，共涉及3宗地，土地面积约7公顷，建筑规模约19万平方米，上述用地拟于近期供应。据介绍，本轮清单聚焦中心城区需求突出、配套成熟区域，同时持续加大站城融合力度，3宗地全部位于朝阳区以及轨道站点周边。</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-12 18:50</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2398481','_blank')" data-tags="房地产头条">
+      <div class="news-num">15</div>
+      <div class="news-body">
+        <h3 class="news-title">【中原地产：香港二手房价格按周上涨0.1%】财联社6月12日电，中原地产在网站上表示，在6月1日至7日当周，衡量香港二手房价格的中原城市领先指数按周上涨0.1%，至158.12。</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-12 17:59</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2397514','_blank')" data-tags="房地产头条,房企动态">
+      <div class="news-num">16</div>
+      <div class="news-body">
+        <h3 class="news-title">首开股份董事长李岩辞职 宇树科技概念光环难掩业绩承压</h3>
+        <p class="news-summary">①曾因间接持股知名机器人公司宇树科技而股价飙升的首开股份，突然迎来了高层人事震荡；
+②首开股份公告称，董事会收到董事长李岩的书面辞职报告。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-11 20:12</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span><span class="news-tag">房企动态</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2397475','_blank')" data-tags="大金融,房地产头条">
+      <div class="news-num">17</div>
+      <div class="news-body">
+        <h3 class="news-title">公积金利率决定机制拟调整引市场热议：会否引发与货币政策节奏错位？多位市场人士认为仍值得商榷</h3>
+        <p class="news-summary">①从历史沿革、法规和宏观政策取向一致性、畅通货币政策传导机制等角度看，与《中华人民共和国金融法（草案）》保持一致可能更符合市场化改革的方向。
+②公积金利率的制定和调整方式，需要更有利于维护利率体系的统一性、政策协调的高效性和货币传导的畅通性</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-11 19:57</span>
+          <div class="news-tags"><span class="news-tag">大金融</span><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2396585','_blank')" data-tags="房地产头条,楼市">
+      <div class="news-num">18</div>
+      <div class="news-body">
+        <h3 class="news-title">【北京楼市租赁价格企稳 二手房成交持续回暖】财联社6月11日电，随着毕业季来临，热点地区迎来租赁旺季。中国证券报记者走访发现，以北京为代表的热点地区已经显现出租赁旺季特征，主要表现为低价租赁房源成交较快，租金有所企稳。此外，部分地区二手房挂牌量出现较为明显的下降。6月10日，记者调研北京地区二手房市场了解到，目前，北京二手房挂牌量已经跌至140500套。业内人士表示，一些业主出现“惜售情绪”。二手房高价出售遇阻，不少业主“以租养贷”心态迫切，纷纷由售转租。 (中证报)</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-11 06:46</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span><span class="news-tag">楼市</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2396286','_blank')" data-tags="期货市场情报,房地产头条">
+      <div class="news-num">19</div>
+      <div class="news-body">
+        <h3 class="news-title">【企业购房置业有望登记、报税、融资一窗办理】财联社6月10日电，自然资源部等多部门推出改革举措，聚焦企业购置不动产转移登记全流程，今后企业购房置业有望登记、报税、融资一窗办理。根据自然资源部会同公安部、税务总局、市场监管总局、金融监管总局印发的关于做好企业购置不动产转移登记“高效办成一件事”的通知，企业购置不动产将加强登记服务集成，加快向“一窗办理、集成服务”升级，根据业务需要设立企业专窗，集中办理涉企业务；推动企业购置不动产转移登记“一件事”“同市同标”，逐步实现“同省同标”；深化登记税务协同，原则上1个工作日内完成登记；强化登记金融协同，打通融资“快车道”，企业在网点可一站式完成登记事项申请。</h3>
+        <p class="news-summary"></p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-10 19:15</span>
+          <div class="news-tags"><span class="news-tag">期货市场情报</span><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article><article class="news-item" onclick="window.open('https://www.cls.cn/detail/2393811','_blank')" data-tags="房地产头条">
+      <div class="news-num">20</div>
+      <div class="news-body">
+        <h3 class="news-title">危旧房改造翻倍、更新77万公里管网 城市更新“十五五”投资大幕拉开</h3>
+        <p class="news-summary">①“国家层面正在研究制定城市更新相关法规，住建部支持各地出台地方性法规。目前，全国已有4个省份和20个城市出台城市更新的地方性条例。”
+②分析师预计，“十五五”期间城市更新总投资额将不低于“十四五”时期的16万亿元。</p>
+        <div class="news-meta">
+          <span class="news-date">2026-06-08 18:45</span>
+          <div class="news-tags"><span class="news-tag">房地产头条</span></div>
+        </div>
+      </div>
+    </article>    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  新闻来源：<a href="https://www.guandian.cn/real_estate/" target="_blank">观点网</a> · <a href="https://www.cls.cn/subject/1106" target="_blank">财联社</a> ｜ 实时聚合 ｜ <a href="http://localhost:3000/rss.xml" target="_blank">RSS 源</a>
+</footer>
+
+<script>
+// ===== 服务端注入最新数据时重新渲染 =====
+(function() {
+  if (!window.__GD_DATA__ && !window.__CLS_DATA__) return;
+  var gd = window.__GD_DATA__ || [];
+  var cls = window.__CLS_DATA__ || [];
+  window.__GD_DATA__ = window.__CLS_DATA__ = null;
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function escAttr(s) { return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+  function renderList(data, containerId) {
+    var html = '';
+    data.forEach(function(item, i) {
+      var tagsHtml = item.tags.slice(0, 4).map(function(t) { return '<span class="news-tag">' + esc(t) + '</span>'; }).join('');
+      html += '<article class="news-item" onclick="window.open(\'' + escAttr(item.link) + '\',\'_blank\')" data-tags="' + escAttr(item.tags.join(',')) + '">' +
+        '<div class="news-num">' + (i + 1) + '</div>' +
+        '<div class="news-body">' +
+          '<h3 class="news-title">' + esc(item.title) + '</h3>' +
+          '<p class="news-summary">' + esc(item.description) + '</p>' +
+          '<div class="news-meta">' +
+            '<span class="news-date">' + esc(item.pubDate) + '</span>' +
+            '<div class="news-tags">' + tagsHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    });
+    document.getElementById(containerId).innerHTML = html;
+    document.querySelector('#' + containerId).closest('.column').querySelector('.col-count').textContent = data.length + ' 条';
+  }
+
+  if (gd.length) renderList(gd, 'gdList');
+  if (cls.length) renderList(cls, 'clsList');
+
+  // Update header counts
+  var stats = document.querySelectorAll('.header-meta span');
+  if (gd.length && stats[0]) stats[0].textContent = '观点网 ' + gd.length + ' 条';
+  if (cls.length && stats[1]) stats[1].textContent = '财联社 ' + cls.length + ' 条';
+})();
+</script>
+
+</body>
+</html>

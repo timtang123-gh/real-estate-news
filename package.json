@@ -1,0 +1,13 @@
+{
+  "name": "real-estate-news-aggregator",
+  "version": "1.0.0",
+  "description": "观点网 + 财联社 房地产新闻双源聚合阅读器",
+  "main": "server.js",
+  "scripts": {
+    "generate": "node generate-html.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0"
+  }
+}
